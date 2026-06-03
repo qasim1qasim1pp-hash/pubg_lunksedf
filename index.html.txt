@@ -1,0 +1,40 @@
+from flask import Flask, jsonify, request
+
+app = Flask(__name__)
+
+# قاعدة بيانات المستخدمين (لأغراض العرض)
+users = {"user1": {"balance": 150}}
+
+# تعريف الفئات والجوائز
+tiers = {
+    1: {"price": 50, "items": ["Tecno Phone", "Headphones", "Watch", "No Prize"]},
+    2: {"price": 250, "items": ["House", "iPhone 17 Pro Max", "AirPods", "Smart Watch"]}
+}
+
+@app.route('/play', methods=['POST'])
+def play():
+    data = request.json
+    uid = data.get('uid')
+    tier = int(data.get('tier'))
+    
+    if uid not in users: return jsonify({"error": "User not found"}), 404
+    
+    cost = tiers[tier]['price']
+    if users[uid]['balance'] < cost:
+        return jsonify({"message": "رصيدك غير كافٍ، شاهد إعلاناً لزيادة رصيدك"})
+    
+    # عملية الخصم والربح
+    users[uid]['balance'] -= cost
+    import random
+    result = random.choice(tiers[tier]['items'])
+    
+    return jsonify({"prize": result, "new_balance": users[uid]['balance']})
+
+@app.route('/add_balance', methods=['POST'])
+def add_balance():
+    uid = request.json.get('uid')
+    users[uid]['balance'] += 50
+    return jsonify({"new_balance": users[uid]['balance']})
+
+if __name__ == '__main__':
+    app.run(debug=True)
